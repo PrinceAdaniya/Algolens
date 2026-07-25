@@ -1,0 +1,26 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+from app.database import SessionLocal
+from app.services.attempts_repository import get_weakness_for_all_topics
+from app.services.recommendation_engine import recommend_topics
+
+router = APIRouter()
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+@router.get("/topics/weakness")
+def topics_weakness(db: Session = Depends(get_db)):
+    return get_weakness_for_all_topics(db)
+
+
+@router.get("/recommendations/today")
+def recommendations_today(db: Session = Depends(get_db)):
+    ranked = get_weakness_for_all_topics(db)
+    return recommend_topics(ranked)
